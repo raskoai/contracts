@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TheHollows Contract Creator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="lobby" aria-label="Contract lobby">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">TheHollows Records</p>
+            <h1>Contract Creator</h1>
+          </div>
+          <div class="status-pill" id="completionStatus">0% complete</div>
+        </header>
+
+        <section class="workspace">
+          <aside class="panel checklist-panel" aria-label="Missing information">
+            <div class="panel-header">
+              <h2>Lobby</h2>
+              <p>Add the song name, all artist names, and the release details before exporting.</p>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <ul class="checklist" id="checklist"></ul>
+          </aside>
+
+          <section class="panel editor-panel" aria-label="Contract editor">
+            <div class="panel-header row-header">
+              <div>
+                <h2>Edit Contract</h2>
+                <p>Empty fields are shown as blanks in the contract.</p>
+              </div>
+              <button class="icon-button" id="addArtistBtn" type="button" title="Add artist" aria-label="Add artist">+</button>
+            </div>
+
+            <form class="contract-form" id="contractForm">
+              <div class="field-block wide">
+                <label for="trackTitle">Song name</label>
+                <input id="trackTitle" name="trackTitle" type="text" autocomplete="off" placeholder="Track title" />
+              </div>
+
+              <div class="artist-list wide" id="artistList"></div>
+
+              <div class="field-block">
+                <label for="releaseDate">Release date</label>
+                <input id="releaseDate" name="releaseDate" type="date" />
+              </div>
+              <div class="field-block">
+                <label for="effectiveDate">Effective date</label>
+                <input id="effectiveDate" name="effectiveDate" type="date" />
+              </div>
+              <div class="field-block">
+                <label for="labelName">Label name</label>
+                <input id="labelName" name="labelName" type="text" value="THEHOLLOWS RECORDS" />
+              </div>
+              <div class="field-block">
+                <label for="city">City</label>
+                <input id="city" name="city" type="text" autocomplete="address-level2" />
+              </div>
+              <div class="field-block">
+                <label for="country">Country</label>
+                <input id="country" name="country" type="text" autocomplete="country-name" />
+              </div>
+              <div class="field-block">
+                <label for="genre">Genre</label>
+                <input id="genre" name="genre" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="duration">Duration</label>
+                <input id="duration" name="duration" type="text" placeholder="03:12" />
+              </div>
+              <div class="field-block">
+                <label for="isrc">ISRC</label>
+                <input id="isrc" name="isrc" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="upc">UPC</label>
+                <input id="upc" name="upc" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="royalty">Royalty</label>
+                <input id="royalty" name="royalty" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="advance">Advance</label>
+                <input id="advance" name="advance" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="producer">Producer</label>
+                <input id="producer" name="producer" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="composer">Composer</label>
+                <input id="composer" name="composer" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="lyricist">Lyricist</label>
+                <input id="lyricist" name="lyricist" type="text" />
+              </div>
+              <div class="field-block">
+                <label for="email">Artist email</label>
+                <input id="email" name="email" type="email" autocomplete="email" />
+              </div>
+              <div class="field-block wide">
+                <label for="address">Artist address</label>
+                <input id="address" name="address" type="text" autocomplete="street-address" />
+              </div>
+            </form>
+          </section>
+
+          <section class="panel preview-panel" aria-label="Contract preview">
+            <div class="panel-header row-header">
+              <div>
+                <h2>Preview</h2>
+                <p>Original signature removed. Signature fields stay blank.</p>
+              </div>
+              <div class="actions">
+                <button id="copyBtn" type="button">Copy</button>
+                <button id="downloadBtn" type="button">Download</button>
+                <button id="printBtn" type="button">Print</button>
+              </div>
+            </div>
+            <article class="contract-paper" id="contractPreview"></article>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
