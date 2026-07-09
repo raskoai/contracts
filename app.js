@@ -2,13 +2,13 @@ const blank = "________________________";
 
 const fields = [
   "trackTitle",
+  "albumEp",
   "releaseDate",
   "effectiveDate",
   "labelName",
   "city",
   "country",
   "genre",
-  "duration",
   "isrc",
   "upc",
   "royalty",
@@ -22,18 +22,26 @@ const fields = [
 
 const checklistItems = [
   { key: "trackTitle", label: "Put the song name" },
-  { key: "artists", label: "Put all artists' names" },
+  { key: "albumEp", label: "Put the album or EP name" },
+  { key: "primaryArtists", label: "Put all primary artists' names" },
+  { key: "versions", label: "Put every track version" },
   { key: "releaseDate", label: "Put the release date" },
   { key: "effectiveDate", label: "Put the effective date" },
-  { key: "metadata", label: "Put ISRC, UPC, genre, and duration" },
+  { key: "metadata", label: "Put ISRC, UPC, and genre" },
   { key: "credits", label: "Put producer, composer, and lyricist" },
   { key: "artistInfo", label: "Put email and address" },
   { key: "deal", label: "Put royalty and advance information" },
 ];
 
 const form = document.querySelector("#contractForm");
-const artistList = document.querySelector("#artistList");
-const addArtistBtn = document.querySelector("#addArtistBtn");
+const primaryArtistList = document.querySelector("#primaryArtistList");
+const featuredArtistList = document.querySelector("#featuredArtistList");
+const versionList = document.querySelector("#versionList");
+const addPrimaryArtistBtn = document.querySelector("#addPrimaryArtistBtn");
+const addFeaturedArtistBtn = document.querySelector("#addFeaturedArtistBtn");
+const addPrimaryArtistInlineBtn = document.querySelector("#addPrimaryArtistInlineBtn");
+const addFeaturedArtistInlineBtn = document.querySelector("#addFeaturedArtistInlineBtn");
+const addVersionBtn = document.querySelector("#addVersionBtn");
 const checklist = document.querySelector("#checklist");
 const preview = document.querySelector("#contractPreview");
 const completionStatus = document.querySelector("#completionStatus");
@@ -42,7 +50,11 @@ const copyBtn = document.querySelector("#copyBtn");
 const downloadBtn = document.querySelector("#downloadBtn");
 const printBtn = document.querySelector("#printBtn");
 
-let artistCount = 0;
+const counters = {
+  primary: 0,
+  featured: 0,
+  version: 0,
+};
 
 function valueOf(id) {
   const input = document.querySelector(`#${id}`);
@@ -53,44 +65,45 @@ function allFilled(ids) {
   return ids.every((id) => valueOf(id) !== blank);
 }
 
-function getArtists() {
-  return [...document.querySelectorAll(".artist-input")]
+function getRepeatableValues(type) {
+  return [...document.querySelectorAll(`[data-repeatable-input="${type}"]`)]
     .map((input) => input.value.trim())
     .filter(Boolean);
 }
 
-function addArtist(value = "") {
-  artistCount += 1;
+function addRepeatable({ type, list, labelBase, placeholder, value = "", required = false }) {
+  counters[type] += 1;
+  const id = `${type}-${counters[type]}`;
 
   const row = document.createElement("div");
   row.className = "artist-row";
-  row.dataset.artistRow = String(artistCount);
+  row.dataset.repeatableRow = type;
 
   const block = document.createElement("div");
   block.className = "field-block";
 
   const label = document.createElement("label");
-  label.setAttribute("for", `artist-${artistCount}`);
-  label.textContent = `Artist ${artistCount}`;
+  label.setAttribute("for", id);
+  label.textContent = `${labelBase} ${counters[type]}`;
 
   const input = document.createElement("input");
-  input.id = `artist-${artistCount}`;
-  input.className = "artist-input";
+  input.id = id;
+  input.dataset.repeatableInput = type;
   input.type = "text";
   input.autocomplete = "off";
-  input.placeholder = artistCount === 1 ? "Primary artist" : "Featured artist";
+  input.placeholder = placeholder;
   input.value = value;
 
   const remove = document.createElement("button");
   remove.className = "remove-artist";
   remove.type = "button";
-  remove.title = "Remove artist";
-  remove.setAttribute("aria-label", "Remove artist");
+  remove.title = `Remove ${labelBase.toLowerCase()}`;
+  remove.setAttribute("aria-label", `Remove ${labelBase.toLowerCase()}`);
   remove.textContent = "-";
   remove.addEventListener("click", () => {
-    if (document.querySelectorAll(".artist-row").length > 1) {
+    if (!required || list.querySelectorAll(".artist-row").length > 1) {
       row.remove();
-      renumberArtists();
+      renumberRepeatable(type, list, labelBase, placeholder);
       updateApp();
     }
   });
@@ -98,32 +111,82 @@ function addArtist(value = "") {
   input.addEventListener("input", updateApp);
   block.append(label, input);
   row.append(block, remove);
-  artistList.append(row);
-  renumberArtists();
+  list.append(row);
+  renumberRepeatable(type, list, labelBase, placeholder);
   updateApp();
 }
 
-function renumberArtists() {
-  [...document.querySelectorAll(".artist-row")].forEach((row, index) => {
+function renumberRepeatable(type, list, labelBase, placeholder) {
+  [...list.querySelectorAll(".artist-row")].forEach((row, index) => {
     const label = row.querySelector("label");
     const input = row.querySelector("input");
     const number = index + 1;
-    input.id = `artist-${number}`;
-    input.placeholder = number === 1 ? "Primary artist" : "Featured artist";
+    input.id = `${type}-${number}`;
+    input.placeholder = placeholder;
     label.setAttribute("for", input.id);
-    label.textContent = `Artist ${number}`;
+    label.textContent = `${labelBase} ${number}`;
   });
 }
 
-function featuredArtistsText(artists) {
-  if (artists.length <= 1) return blank;
-  return artists.slice(1).join(", ");
+function addPrimaryArtist(value = "") {
+  addRepeatable({
+    type: "primary",
+    list: primaryArtistList,
+    labelBase: "Primary artist",
+    placeholder: "Primary artist name",
+    value,
+    required: true,
+  });
+}
+
+function addFeaturedArtist(value = "") {
+  addRepeatable({
+    type: "featured",
+    list: featuredArtistList,
+    labelBase: "Featuring artist",
+    placeholder: "Featuring artist name",
+    value,
+  });
+}
+
+function addVersion(value = "") {
+  addRepeatable({
+    type: "version",
+    list: versionList,
+    labelBase: "Version",
+    placeholder: "Original, slowed, sped up, instrumental...",
+    value,
+    required: true,
+  });
+}
+
+function listText(values) {
+  return values.length ? values.join(", ") : blank;
+}
+
+function artistSignatureBlocks(primaryArtists, featuredArtists) {
+  const signers = [
+    ...primaryArtists.map((name) => ({ name, role: "Primary artist" })),
+    ...featuredArtists.map((name) => ({ name, role: "Featuring artist" })),
+  ];
+
+  const artistsToSign = signers.length ? signers : [{ name: blank, role: "Artist" }];
+
+  return artistsToSign
+    .map((artist, index) => `ARTIST ${index + 1} - ${artist.role.toUpperCase()}
+
+Signature: ____________________
+Name: ${artist.name}
+Date: ${valueOf("effectiveDate")}`)
+    .join("\n\n");
 }
 
 function contractText() {
-  const artists = getArtists();
-  const primaryArtist = artists[0] || blank;
-  const featuredArtists = featuredArtistsText(artists);
+  const primaryArtists = getRepeatableValues("primary");
+  const featuredArtists = getRepeatableValues("featured");
+  const versions = getRepeatableValues("version");
+  const primaryArtistText = listText(primaryArtists);
+  const featuredArtistText = listText(featuredArtists);
   const labelName = valueOf("labelName");
 
   return `${labelName}
@@ -135,14 +198,15 @@ Important: This is a readability-focused revision and not legal advice.
 1. Recording Information
 
 Song Title: ${valueOf("trackTitle")}
-Primary Artist Name: ${primaryArtist}
-Featured Artists (if any): ${featuredArtists}
+Album / EP: ${valueOf("albumEp")}
+Primary Artist Name(s): ${primaryArtistText}
+Featured Artists (if any): ${featuredArtistText}
+Track Version(s): ${listText(versions)}
 Release Date: ${valueOf("releaseDate")}
 Effective Date: ${valueOf("effectiveDate")}
 City: ${valueOf("city")}
 Country: ${valueOf("country")}
 Genre: ${valueOf("genre")}
-Duration: ${valueOf("duration")}
 ISRC: ${valueOf("isrc")}
 UPC: ${valueOf("upc")}
 Producer: ${valueOf("producer")}
@@ -209,11 +273,7 @@ This Agreement is governed by the laws of Poland.
 
 This Agreement supersedes prior understandings and may only be amended in writing.
 
-ARTIST
-
-Signature: ____________________
-Name: ${primaryArtist}
-Date: ${valueOf("effectiveDate")}
+${artistSignatureBlocks(primaryArtists, featuredArtists)}
 
 LABEL REPRESENTATIVE
 
@@ -223,14 +283,17 @@ Date: _________________________`;
 }
 
 function completionState() {
-  const artists = getArtists();
+  const primaryArtists = getRepeatableValues("primary");
+  const versions = getRepeatableValues("version");
 
   return {
     trackTitle: valueOf("trackTitle") !== blank,
-    artists: artists.length > 0,
+    albumEp: valueOf("albumEp") !== blank,
+    primaryArtists: primaryArtists.length > 0,
+    versions: versions.length > 0,
     releaseDate: valueOf("releaseDate") !== blank,
     effectiveDate: valueOf("effectiveDate") !== blank,
-    metadata: allFilled(["isrc", "upc", "genre", "duration"]),
+    metadata: allFilled(["isrc", "upc", "genre"]),
     credits: allFilled(["producer", "composer", "lyricist"]),
     artistInfo: allFilled(["email", "address"]),
     deal: allFilled(["royalty", "advance"]),
@@ -281,7 +344,11 @@ fields.forEach((id) => {
   document.querySelector(`#${id}`).addEventListener("input", updateApp);
 });
 
-addArtistBtn.addEventListener("click", () => addArtist());
+addPrimaryArtistBtn.addEventListener("click", () => addPrimaryArtist());
+addFeaturedArtistBtn.addEventListener("click", () => addFeaturedArtist());
+addPrimaryArtistInlineBtn.addEventListener("click", () => addPrimaryArtist());
+addFeaturedArtistInlineBtn.addEventListener("click", () => addFeaturedArtist());
+addVersionBtn.addEventListener("click", () => addVersion());
 copyBtn.addEventListener("click", async () => {
   const text = contractText();
   if (navigator.clipboard && window.isSecureContext) {
@@ -305,5 +372,6 @@ copyBtn.addEventListener("click", async () => {
 downloadBtn.addEventListener("click", downloadContract);
 printBtn.addEventListener("click", () => window.print());
 
-addArtist();
+addPrimaryArtist();
+addVersion("Original");
 updateApp();
